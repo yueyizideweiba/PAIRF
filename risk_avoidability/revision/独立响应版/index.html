@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PAIRF · 避撞与车际风险转移</title>
+<style>
+*{box-sizing:border-box}html{background:#f6f6f2;color:#152935;scroll-behavior:smooth}body{margin:auto;max-width:1320px;padding:0 4.3% 52px;font:16px/1.74 system-ui,"Noto Sans CJK SC",sans-serif}h1,h2,h3,p,figure{margin:0}a{color:#006d63;text-decoration-thickness:1px;text-underline-offset:4px}a:hover{color:#a44028}a:focus-visible,button:focus-visible{outline:3px solid #bb8138}header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #a7b6b5;padding:17px 0}nav{gap:21px}header b{font:700 27px Georgia;letter-spacing:.09em}header a,nav a{text-decoration:none;font-size:14px}.heading{margin:32px 0 24px;align-items:end}h1,h2,h3{font-family:SimSun,"Songti SC","Noto Serif CJK SC",serif;line-height:1.36}h1{font-size:clamp(28px,3.1vw,46px);letter-spacing:.015em}h2{font-size:28px}h3{font-size:21px}p{color:#455965}h1+p{margin-top:6px}.hero{display:grid;grid-template-columns:2.2fr 1fr;align-items:center;background:#102c39;color:white}.hero p{color:#d9e5e7;font-size:15px;margin:13px 0}.hero a{color:#9bdfce}.hero div{padding:23px}.hero video{width:100%;display:block;max-height:520px;background:#0e222f}.label{display:block;color:#007569;letter-spacing:.08em;font:600 13px/2.1 system-ui,sans-serif}.hero .label{color:#9bdfce;margin-bottom:9px}section{margin-top:36px;padding-top:24px;border-top:1px solid #a7b6b5}.set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:16px}.set figure{background:white;border-bottom:1px solid #afc3c5}.set video{display:block;width:100%;background:#182e38;aspect-ratio:1.8;object-fit:contain}figcaption{padding:16px}figcaption p{font-size:15px;margin:7px 0 11px}.set a+a,.hero a+a{margin-left:15px}.set a{font-size:14px}.notes{display:grid;grid-template-columns:1fr 1fr;gap:16px 42px;margin-top:16px}.notes p{margin:8px 0 10px}.jump{background:#056a60;color:white;border:0;font-size:15px;padding:10px 17px;text-decoration:none;display:inline-block}.jump:hover{color:white;background:#144354}footer{margin-top:36px;border-top:1px solid #a7b6b5;padding-top:18px;font-size:13px;color:#475f68}button{padding:7px 13px;border:1px solid #748f96;background:transparent;color:inherit;cursor:pointer;font:inherit;font-size:14px;margin:4px 4px 12px 0}button:hover{border-color:#9bdfce;background:#125159}small{font-size:13px;color:#566f78}.hero small{color:#c8dedd}@media(max-width:900px){.hero,.notes{grid-template-columns:1fr}.set{grid-template-columns:1fr 1fr}.hero div{padding:20px}.heading{margin:20px 0}}@media(max-width:610px){.set{grid-template-columns:1fr}body{font-size:15px}nav{gap:12px}h2{font-size:23px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<header id="top"><b>PAIRF</b><nav><a href="#crash">实录追尾</a><a href="#city">路口仿真</a><a href="#data">实验记录</a><a href="#paper">论文</a></nav></header>
+<main>
+<div class="row heading"><div><h1>自车刹车后，谁的间距变小了？</h1><p>改变自车的制动时机，观察后车、对向车和横穿车辆如何各自应对。</p></div><a class="jump" href="crash/index.html">切换驾驶人响应 →</a></div>
+<div class="hero">
+<video id="pair" controls playsinline preload="metadata" poster="carla/frames/timing225.jpg" src="carla/timing.mp4"></video>
+<div><span class="label">01　CARLA　／　Town01</span><h2>同一路口，两种制动时机</h2><p>两侧只有自车 E 可选的制动时机不同。左侧 B 与 C 同时恢复行驶，右侧 C 先行。11.25 秒时，左侧传感器记录接触，右侧两车仍相距 1.01 米。</p>
+<button data-t="0">从驶入看起</button><button data-t="8">从让行看起</button><button data-t="11.25">停在交会帧</button><br>
+<a href="carla/index.html#timing">相机与传感器记录</a><a href="carla/timing.gif">GIF</a>
+<p><small>两侧采用相同风险分解。这段对照只检验增加延迟制动候选的作用。</small></p></div>
+</div>
+<section id="crash"><div class="row"><h2>真实追尾记录中的制动余量</h2><a href="crash/index.html">交互式事故重建 →</a></div>
+<p>100-Car 自然驾驶研究 · 车速与雷达实测，车辆图标按纵向距离重建。前后车按记录回放，模拟接管后自车每 0.4 秒重新决策。数值为观测窗内最小前距。</p>
+<div class="set">
+<figure><video controls playsinline preload="none" poster="crash/event8469.png" src="crash/event8469.mp4"></video><figcaption><span class="label">8469　／　信号灯前</span><h3>起步后再次停车</h3><p>前距从 0.15 米增至 0.87 米。记录末帧，接管后的自车已经停住。</p><a href="crash/event8469.gif">GIF</a><a href="crash/event8469.png">关键帧</a></figcaption></figure>
+<figure><video controls playsinline preload="none" poster="crash/event8657.png" src="crash/event8657.mp4"></video><figcaption><span class="label">8657　／　车道内停车</span><h3>前车停止，后车继续接近</h3><p>前距从 0.15 米增至 1.63 米。接管后自车仍以 0.87 米每秒前进。</p><a href="crash/event8657.gif">GIF</a><a href="crash/event8657.png">关键帧</a></figcaption></figure>
+<figure><video controls playsinline preload="none" poster="crash/event8676.png" src="crash/event8676.mp4"></video><figcaption><span class="label">8676　／　拥堵跟车</span><h3>前距增加，后距减小</h3><p>前距从 0.09 米增至 1.88 米。记录末帧，后距由 10.15 米缩短至 8.35 米。</p><a href="crash/event8676.gif">GIF</a><a href="crash/event8676.png">关键帧</a></figcaption></figure>
+</div></section>
+<section><div class="hero"><video controls playsinline preload="none" src="crash/response8676.mp4" poster="crash/response8676.png"></video><div><span class="label">02　实录初态　／　模拟后车</span><h2>后车也会主动制动</h2><p>同一起事故，将执行延迟设为 1.1 秒。下方自车检查下一轮停车余量，提前增加首次制动力。后车根据自身观测作出反应。3.5 秒后为外推阶段。</p><a href="crash/index.html">更换后车模型</a><a href="crash/response8676.gif">GIF</a><p><small>演示为第 17 号参数配置。真实记录没有保险杠接触时刻，无法据此估计事故避免率。</small></p></div></div></section>
+<section id="city"><div class="row"><h2>路口、遮挡与汇入</h2><a href="carla/index.html">双地图录像与失败记录 →</a></div><p>CARLA 同步相机 · 每秒 20 帧，时长 18 秒。以下三组记录展示独立交通响应。三组中完整策略与仅查自车的轨迹一致。</p>
+<div class="set">
+<figure><video controls playsinline preload="none" poster="carla/frames/left130.jpg" src="carla/left.mp4"></video><figcaption><span class="label">CARLA　／　对向交会</span><h3>非保护左转</h3><p>观察对向直行车与后方车流分别何时减速、何时恢复。</p><a href="carla/left.gif">GIF</a><a href="carla/frames/left.png">关键帧</a></figcaption></figure>
+<figure><video controls playsinline preload="none" poster="carla/frames/occluded130.jpg" src="carla/occluded.mp4"></video><figcaption><span class="label">CARLA　／　视线遮挡</span><h3>厢式车后的行人</h3><p>行人进入视线后，对向车独立决定是否让行。</p><a href="carla/occluded.gif">GIF</a><a href="carla/frames/occluded.png">关键帧</a></figcaption></figure>
+<figure><video controls playsinline preload="none" poster="carla/frames/merge130.jpg" src="carla/merge.mp4"></video><figcaption><span class="label">CARLA　／　车道汇合</span><h3>汇入后再制动</h3><p>跟驰对象改变后，各车根据相对速度与净距更新制动。</p><a href="carla/merge.gif">GIF</a><a href="carla/frames/merge.png">关键帧</a></figcaption></figure>
+</div></section>
+<section id="data"><h2>哪些改变传到了接触结果？</h2>
+<div class="notes"><div><h3>四车仿真</h3><p>比较同一初态下的自车机动。保留下轮制动选择后，四组无接触通行都增加，但新增邻车接触未减少。</p><a href="study/backup_test/effects.csv">制动搜索消融</a>　<a href="study/propagation.csv">首事件变化</a>　<a href="study/forks.csv">四个反例</a></div>
+<div><h3>BehaviorBench</h3><p>在选入的 69 个公开场景中，IDM 交通下的 9 对邻车接触仅 1 对在事前有可变预测。18 种连续速度目标干预均未消除该接触。</p><a href="public/summary.csv">逐规划器比较</a>　<a href="public/multistep.csv">连续干预</a>　<a href="public/README.md">筛选协议</a></div></div></section>
+<section id="paper"><span class="label">研究论文</span><h2>多车交互场景下自动驾驶的动作条件碰撞风险场与风险转移控制</h2>
+<div class="notes"><p>正文 15 页　<a href="integrated.pdf">PDF</a>　<a href="integrated.docx">Word</a></p><p>正文 10 页　<a href="compact.pdf">PDF</a>　<a href="compact.docx">Word</a></p></div><p>两版均含 11 幅图、5 张表和 39 条参考文献。参考文献另占 1 页。</p></section>
+</main><footer><span>PAIRF 　/　模拟器试验与实录轨迹重建</span><a href="复核说明.md">复核说明</a><a href="#top">返回顶部 ↑</a></footer>
+<script>
+const v=document.querySelector('#pair');
+for(const b of document.querySelectorAll('[data-t]'))b.addEventListener('click',()=>{
+ const t=Number(b.dataset.t);v.pause();v.currentTime=t;if(t<11)v.play().catch(()=>{});
+});
+document.addEventListener('play',ev=>{for(const film of document.querySelectorAll('video'))if(film!==ev.target)film.pause()},true);
+</script></html>
