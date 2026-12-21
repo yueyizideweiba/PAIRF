@@ -1,0 +1,11 @@
+Portions of this repository include files derived from VGGT (facebookresearch/vggt).
+Those files are licensed under the terms shown in the upstream VGGT LICENSE (see: https://github.com/facebookresearch/vggt/blob/main/LICENSE.txt).
+Specifically:
+ - The VGGT repository originally provided its materials under Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0).
+ - VGGT maintainers have announced (July 29, 2025) that the repository's code license has been updated to a commercial-use-friendly license; however, the original model checkpoints (e.g. "VGGT-1B") remain non-commercial, while a separate "VGGT-1B-Commercial" checkpoint is available for commercial use under its own terms.
+If you redistribute or use those VGGT files, you must retain the upstream copyright and license notices, and follow the VGGT license terms. See the upstream license for full details: https://github.com/facebookresearch/vggt/blob/main/LICENSE.txt
+
+The vendored VGGT-Omega package under `third_party/vggt_omega/` is distributed under the
+FAIR Noncommercial Research License v1 (see `third_party/vggt_omega/LICENSE`). It may only be
+used for noncommercial research purposes; it is not covered by this repository's Apache-2.0
+license. VGGT-Omega checkpoints remain subject to their own upstream terms.

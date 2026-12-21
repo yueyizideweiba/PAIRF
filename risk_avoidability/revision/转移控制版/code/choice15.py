@@ -1,0 +1,31 @@
+import numpy as np
+def choose15(F,valid,mid,cost,base,N,P,mode,eps=.05,cap=.02):
+    n,m=F.shape;i=np.arange(n)
+    assert valid.any(1).all() and np.isfinite(F+P+N).all()
+    soft=(valid&mid&(F<=eps)).any(1)
+    scope=valid&(~soft[:,None]|mid)
+    v=np.where(valid,F,np.inf).min(1)
+    eligible=scope&(F<=np.where(v<=eps,eps,v+cap)[:,None])
+    J=F+cost
+    r=np.where(eligible,J,np.inf).argmin(1)
+    r=np.where(valid[i,base]&(F[i,base]<=eps),base,r)
+    ok=scope&(F<=F[i,r,None]+cap)&((F[i,r,None]>eps)|(F<=eps))
+    if 'free' not in mode:ok &= J+N<=J[i,r,None]+N[i,r,None]+1e-10
+    weight=0 if 'zero' in mode else 1
+    if 'hard' in mode:weight=4
+    if 'half' in mode:weight=.5
+    k=np.where(ok,J+N+weight*P,np.inf).argmin(1)
+    if 'solo' in mode:k=r
+    assert ok[i,k].all()
+    return k,r
+
+def positive(edge,anchor,w,mode,direct=3):
+    d=np.maximum(edge-anchor,0.)
+    if 'clear' in mode:d*=anchor.max(-1,keepdims=True)<1.
+    if 'bg' in mode:d=d[:,:,:,direct:]
+    p=d.max(-1)
+    if 'tail' not in mode:return (w[:,:,None]*p).sum(1)
+    ix=np.argsort(-p,axis=1)
+    q=np.take_along_axis(w[:,:,None],ix,1)
+    mass=np.minimum(q,np.maximum(0.,.25-(np.cumsum(q,axis=1)-q)))
+    return 4*(mass*np.take_along_axis(p,ix,1)).sum(1)

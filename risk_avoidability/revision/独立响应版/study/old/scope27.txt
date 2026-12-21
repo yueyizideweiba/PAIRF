@@ -1,0 +1,1 @@
+Quantitative holdout: apply approach gate on upper_increment to blind2. Compare mean, common_only and mean_guard. Count added ego, all and new.

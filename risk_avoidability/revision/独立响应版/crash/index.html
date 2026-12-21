@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>事故重建与自车接管 · 100-Car</title>
+<style>
+:root{color-scheme:light;--ink:#182d43;--teal:#076761;--rust:#98412a;--border:#d0dad9;--gray:#465b6c}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f7f9f8;font:16px/1.66 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1170px,95%);margin:0 auto;padding:27px 0 26px}h1,h2{margin:0 0 6px;font-family:SimSun,"Songti SC",serif;line-height:1.3}
+h1{font-size:clamp(1.55rem,3vw,2rem)}h2{font-size:1.48rem}p{margin:0 0 8px}a{color:var(--teal)}.intro{max-width:980px;font-size:15px;color:var(--gray)}
+b{color:var(--ink)}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+header span{letter-spacing:.05em;color:var(--gray);font-size:.8rem;font-weight:600}header nav{display:flex;gap:20px;font-size:.9rem}
+.settings{margin:16px 0 13px;display:grid;grid-template-columns:repeat(6,1fr);gap:10px;font-size:.84rem;color:var(--gray)}
+select,button{display:block;font:inherit;padding:7px 10px;border:1px solid #a6b9be;border-radius:4px;color:var(--ink);background:white;cursor:pointer}select{width:100%;margin-top:3px}
+select:hover,button:hover{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.experiment{border:1px solid var(--border);background:white;padding:12px 16px}
+.tabs{display:flex;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+.tabs button{font-size:14px}.tabs div{margin-left:auto;color:var(--gray);font-size:14px}
+button[aria-pressed=true],#play{color:white;border-color:var(--teal);background:var(--teal)}
+canvas{width:100%;display:block;height:auto}
+#time{width:100%;accent-color:var(--teal)}.controls{display:flex;align-items:center;gap:12px;margin-top:10px}
+.controls button{min-width:74px;font-size:14px}.controls output{font-variant-numeric:tabular-nums;font-size:14px;min-width:65px;text-align:right}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:14px 0 14px;color:var(--gray);font-size:15px}
+.summary p{padding:10px 15px;border-left:3px solid #adbbb8;background:#ecf0ee;margin:0}.summary p:first-child{border-color:var(--rust)}
+.section{margin-top:30px;border-top:1px solid var(--border);padding-top:19px}
+details{font-size:14px;color:var(--gray);padding:3px 0}summary{cursor:pointer;color:var(--teal);font-weight:600}
+.records{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:13px 0 20px}
+article video{width:100%;display:block;aspect-ratio:1440/836;background:var(--ink)}
+article p{font-size:14px;margin-top:6px}article a{font-size:14px;margin-right:14px}
+footer{border-top:1px solid var(--border);font-size:14px;color:var(--gray);padding-top:12px}
+small{color:var(--gray)}.frame{overflow-x:auto}.frame canvas{min-width:715px}
+@media(max-width:900px){.settings{grid-template-columns:repeat(3,1fr)}.records,.summary{grid-template-columns:1fr}.tabs div{margin-left:0}}
+@media(max-width:500px){.settings{grid-template-columns:repeat(2,1fr)}.experiment{padding:8px}.tabs{gap:7px}.tabs button{padding:7px}header nav{gap:10px}.controls button{min-width:51px;padding:5px}.controls{gap:5px}}
+</style>
+<main>
+<header><span>PAIRF　/　100-Car 自然驾驶研究</span><nav><a href="#records">查看原记录对照</a><a href="README.md">试验说明</a><a href="response.csv">逐例数据</a></nav></header>
+<h1>自车减速后，后车还有多远能停住？</h1>
+<p class="intro">用真实追尾事故的初始状态检验两种后车反应。前车按雷达重建轨迹行驶至最后近距回波，随后假设停住。后车自主跟驰，自车只能改变自身制动力。两行模拟共用距离刻度。</p>
+<div class="settings">
+<label>事故编号<select id="event"><option>8676</option><option>8657</option><option>8469</option></select></label>
+<label>后车模型<select id="law"><option value="0">IDM 跟驰</option><option value="1">停车距离</option></select></label>
+<label>后车反应时间<select id="lag"><option>0.2 s</option><option>0.6 s</option><option selected>1.0 s</option></select></label>
+<label>期望车头时距<select id="head"><option>1.0 s</option><option>1.6 s</option></select></label>
+<label>后车减速上限<select id="max"><option>3 m/s²</option><option>6 m/s²</option></select></label>
+<label>后车观察范围<select id="two"><option>紧邻车辆</option><option selected>前方两辆车</option></select></label>
+</div>
+<div class="experiment">
+<div class="tabs"><button id="aeb" aria-pressed="true">比较后车独立制动</button><button id="recover" aria-pressed="false">比较自车停车余量检查</button>
+<label style="font-size:14px"><input type="checkbox" id="longer"> 自车延迟 1.1 s</label>
+<label style="font-size:14px"><input type="checkbox" id="assist"> 后车独立急刹</label>
+<div id="status"></div></div>
+<div class="frame"><canvas id="panel" width="2240" height="754" aria-label="两组同步纵向仿真及前后车距离、速度和制动状态"></canvas></div>
+<div class="controls"><button id="play">播放</button><button id="restart">重播</button><input id="time" type="range" min="0" step=".01" value="0" aria-label="拖动回放时刻"><output id="clock"></output></div>
+</div>
+<div class="summary"><p id="effect"></p><p id="note"></p></div>
+<details><summary>查看数据边界与读图说明</summary>
+<p>本站包含三个真实事故前缀。每个前缀预计算 48 种后车设定、两种自车延迟、两种自车算法与两种后车制动能力配置，共 1,152 次混合仿真。相同事故的参数变体来自同一个初态。默认演示选择能观察到后车自主制动差异的压力参数，所有设定均可切换。</p>
+<p>车辆图标按 4.6 m 统一示意。前车位置由原车速度积分与前向距离相加得到，末端可能含测距波动。每 0.1 s 检查纵向投影，首次交叠即冻结该行。后车跟驰时自行决定加减速，独立急刹在本车停车余量不足时覆盖跟驰控制。主试验从零建立自动制动力。改用人驾末帧加速度或提前停止前车重建后，1.1 s 延迟的结论会改变。见<a href="truncation_summary.csv">敏感性检验</a>。图中“后车制动”是模拟后车的实际制动，不等同于急刹触发。</p>
+<p>前车停止后的 6 s 全为模拟。后车进入仿真后不再看实测未来。个别有利或不利例子只用于解释机制。对三组事故分别判断，不能把同一事故的网格变体当成独立试验。</p></details>
+<section id="records" class="section"><h2>原始事故记录与自车闭环对照</h2>
+<p class="intro">这组三段回放保留了前、后两车的重建轨迹。下行用自车纵向控制代替原驾驶员操作，执行延迟为 0.7 s。事故由研究方标注，视频中的道路及车辆为示意。窗口终止于原雷达前向距离首次不超过 0.20 m。</p>
+<div id="videos" class="records"></div></section>
+<p><b>从事故初态开始的交互推演</b>　8676 号事件，自车延迟 1.1 s，后车独立急刹开启。<a href="response8676.mp4">视频</a>　<a href="response8676.gif">动图</a>　<a href="response8676.png">示例帧</a></p>
+<footer>数据来源　<a href="https://doi.org/10.15787/VTT1/CEU6RB">Custer，100-Car Data，2018</a>　·　<a href="https://github.com/Yiru-Jiao/Reconstruct100CarNDSData/tree/a9db69192bbc2c9c743b7a8a2d7687671159c0e4/RawData">原始文件镜像</a>　·　<a href="screen.csv">筛选条件与结果</a>　·　<a href="summary.csv">回放指标</a></footer>
+</main>
+<script src="viewer-data.js"></script><script src="viewer.js"></script></html>

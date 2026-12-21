@@ -1,0 +1,6 @@
+20 Hz, 18 s, independent agent test
+Three scenarios, each with two new approaches under idm and safe response.
+Pilot level 0 excluded. No post-hoc scenario filtering.
+2^3 full factorial in horizon (3.60 or 5.70 s), candidate offsets ({0} or {0,0.30,0.60} s), risk support (all or changeable).
+Primary outcomes by scenario: collision sensor contacts, completed without contact (position >=40 m at t=18 s). Whole-body checks recorded separately. Secondary: braking severity, intervention rate, actor pair replacements, passage time and margins.
+Matched ego, noP, direct alternatives at 111; new cases use same initial states and laws across policies.
