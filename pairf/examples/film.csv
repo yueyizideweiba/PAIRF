@@ -1,0 +1,11 @@
+id,case,title,first_difference_s,mp4_frames,playback_s,gif_frames
+01,weak47,前车急刹时的制动与换道方向,1.5,226,11.3,113
+02,confirm3_crossing6,横穿车辆减速时的车道选择,2.75,198,9.9,99
+03,confirm1_merge7,支路汇入后的制动与换道,2.25,198,9.9,99
+04,confirm1_left1,对向左转冲突中的自车卷入,2.5,198,9.9,99
+05,confirm1_middle3,快速后车接近时的换道方向,1.5,198,9.9,99
+06,confirm1_middle6,前车急刹时的联合机动,1.5,198,9.9,99
+07,third_middle2,原急刹场景的三种避让选择,1.25,218,10.9,109
+08,third_merge7,原汇入场景的制动时机,2.25,198,9.9,99
+09,third_crossing4,原横穿场景的车道选择,3.5,198,9.9,99
+10,close_middle31,相邻车道前车间距对避让方向的影响,1.5,198,9.9,99

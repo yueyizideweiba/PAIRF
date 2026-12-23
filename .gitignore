@@ -19,3 +19,10 @@ replay
 *.pdf
 *.docx
 *.zip
+
+# Public examples and the three small encoder checkpoints
+!docs/media/*.gif
+!pairf/predict/axis37.pt
+!pairf/predict/current_axis37.pt
+!pairf/predict/history37.pt
+pairf/reruns/

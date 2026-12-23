@@ -1,0 +1,11 @@
+--- closed/compact.py	2026-12-23 12:12:44.998482283 +0800
++++ same/compact.py	2026-12-23 13:47:17.914525164 +0800
+@@ -117,7 +117,7 @@
+         common=np.minimum(peak,peak[:,[0]]).max(2).mean(0)
+         induced=np.maximum(peak-peak[:,[0]],0).max(2).mean(0)
+         objective=common+induced if self.mode=='split' else score
+-        if self.mode=='only_primary': objective=ref
++        if self.mode=='only_primary': objective=(peak[:,:,self.primary].mean(0) if self.primary is not None else ref)
+         initial=k=int(np.argmin(np.where(allowed,objective+cost,np.inf)))
+         by_pair=peak.mean(0)
+         # A saturated forward hazard must not release the brakes merely

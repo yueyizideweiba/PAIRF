@@ -1,43 +1,89 @@
+<div align="center">
+
 # PAIRF
 
-Action-conditioned collision risk and maneuver selection for multi-vehicle traffic.
+**Paired Action-Indexed Risk Field**
 
-This repository contains the trajectory forecasters, geometry, risk decomposition, planning variants and evaluation scripts. The ego controller changes only the ego vehicle's action. Other agents use their own observations and response models in interactive tests. Recorded-neighbor replay is a separate protocol.
+Action-conditioned collision risk and risk transfer in multi-vehicle traffic
 
-## Run an interactive experiment
+[简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [Results](#paired-results) · [CARLA guide](pairf/README.md) · [Model weights](pairf/predict/axis37.pt)
 
-The four-vehicle simulator uses GCC with C++17 support, Bash, gzip and Python with NumPy, pandas and SciPy. No GPU or dataset is required.
+</div>
+
+**Two lane changes can clear the same obstacle and leave very different stopping distances for the driver behind.** PAIRF evaluates braking, steering and combined maneuvers for the ego vehicle. It tracks which vehicles each maneuver brings closer to contact.
+
+![Three CARLA runs from the same start. Braking alone hits X, steering left hits Y, and steering right clears both.](docs/media/braking.gif)
+
+**CARLA Town05 · Six vehicles · One initial state**  The yellow car **E** is the only vehicle controlled by PAIRF. The red lead vehicle **X** brakes at 1.00 s. Blue **Y** approaches from the rear left. Each panel stops at the first ego contact or the end of the run. Read the simulation clock above each panel.
+
+| At 1.50 s | Ego maneuver | First contact |
+|---|---|---|
+| (a) Braking only | Stay in lane | E–X at 4.75 s |
+| (b) Rank by the primary threat | Brake and move left | E–Y at 2.95 s |
+| (c) **PAIRF** | **Brake and move right** | **None in 6.75 s** |
+
+All three controllers request **5.5 m/s²** of braking at that instant. The left maneuver scores slightly better against X, but Y is closing at **5.42 m/s** relative to E. Moving left puts E directly in Y’s path. [Inspect the three logs](pairf/examples/weak47) · [Decision values](pairf/examples/weak47_decision.csv)
+
+## Inside the decision
+
+![Logged scores for three lane targets and six braking levels, separated by the lead and rear-left vehicles.](docs/media/choices.png)
+
+Each cell represents one candidate at 1.50 s. Read the same cell in both panels. At maximum requested braking, moving left or right gives nearly identical scores for **X** (0.103 vs 0.108). For **Y**, the scores are **1.000 vs 0.000**. The gold outline marks the selected maneuver. These are predicted proximity scores on a 0–1 scale. A value of 1 is not a measured collision probability. [Regenerate this figure](docs/plot_choices.py)
+
+### From observations to control
+
+1. **Predict motion.** The [trajectory encoder](pairf/predict/train.py) combines motion history, interactions with up to four neighbors and local lane geometry. It predicts eight trajectory branches and a mismatch weight.
+2. **Check available maneuvers.** In recorded-trajectory replay, [physical screening](pairf/physics/capability.py) checks road support, braking, lateral acceleration and combined tire demand. The decision rule first tests continued motion, then mild maneuvers, then the full feasible set. If none meets the budget, it reports the residual risk.
+3. **Trace risk transfer.** In [replay](pairf/predict/pairf_inference.py), the reference and candidate share the same sampled neighbor paths. For each neighbor, the planner can distinguish contacts removed from contacts introduced. In [closed loop](pairf/closed/compact.py), it predicts responses to each candidate and scores the most exposed ego–neighbor pair within each response hypothesis. The simulator runs [background drivers](pairf/closed/traffic.py) independently.
+
+The two protocols use different action sets. Replay compares 20 maneuvers at two delays. The six-car controller replans every 0.25 s with up to 18 candidates and a 4.2 s prediction horizon.
+
+## When staying in lane works better
+
+<div align="center">
+<img src="docs/media/crossing.gif" width="658" alt="CARLA crossing. Without an in-lane recheck the ego car turns into Y. With the check it slows in its lane and lets X cross.">
+</div>
+
+**CARLA Town05 · Crossing traffic**  At 2.75 s, every lane change that clears X leaves a high score against another vehicle. Disabling the in-lane check sends E left into Y at 4.15 s. With the check enabled, E requests 1.5 m/s² of braking, lets X cross and advances 59.48 m. The same principle that favored a lane change in the first example favors **waiting in lane** here.
+
+## Paired results
+
+Two groups of 96 starting conditions each cover sudden braking, merging, crossing and oncoming left turns. Each group has 24 starts per scenario type. Group B uses new seeds on the same map. Candidate generation, response hypotheses and safety checks are held fixed. [Only the ranking target changes](pairf/isolate.diff).
+
+| Group | Ranking target | Ego contact ↓ | Other vehicles in contact ↓ | Any contact ↓ | Passed ↑ | Short of 45 m | Hard braking ↓ |
+|:--|:--|--:|--:|--:|--:|--:|--:|
+| A | Primary threat | 18 | 12 | 30 | 49 | 17 | 27 |
+| A | **PAIRF** | **0** | 12 | **12** | **67** | 17 | 29 |
+| B | Primary threat | 17 | 15 | 32 | 55 | 9 | 21 |
+| B | **PAIRF** | **0** | 15 | **15** | **70** | 11 | 28 |
+
+Across the 192 paired starts, multi-vehicle ranking avoided all 35 baseline ego contacts. Contacts between other vehicles were unchanged episode by episode. Hard braking increased from 48 to 57 episodes. The comparison measures the effect of **which vehicles enter the ranking**. It does not isolate an extra risk penalty or estimate real-world crash rates.
+
+Each row counts episodes. Contact anywhere, contact-free passage of at least 45 m along the route within 6.75 s, and contact-free shortfall sum to 96. The braking demo comes from a separate 48-case grid. The crossing demo illustrates an in-lane check ablation in group A.
+
+[Paired outcomes](pairf/analysis/paired192.csv) · [First decision differences](pairf/analysis/isolation_pairs.csv) · [Ablations](pairf/analysis/trials.csv) · [Evaluation code](pairf/evaluate_runs.py)
+
+## Quick start
+
+Run the archived example and recompute paired counts with Python 3.10+ and the standard library.
 
 ```bash
-python -m pip install numpy pandas scipy
-cd risk_avoidability/revision/独立响应版/study/continuous
-bash run.sh
-python analyze.py
+git clone https://github.com/yueyizideweiba/PAIRF.git
+cd PAIRF
+python pairf/demo.py
 ```
 
-For a small execution check, compile with `g++ -std=c++17 -O3 trial.cpp -o driver` and run `./driver 9 4 76186383`. The statistics script expects the entire batch. Repeat the full commands in the adjacent `confirmation` directory for the held-out response profiles. The local `plan.txt` and `frozen.sha256` identify the inputs and protocol for each batch.
+For model inference, a new CARLA experiment or encoder training, follow the [reproduction guide](pairf/README.md).
 
-## Code map
-
-| Directory | Contents |
+| Entry point | What to inspect |
 |---|---|
-| `risk_avoidability` | Risk fields, maneuver geometry, avoidability levels, forecasting, training utilities and tests |
-| `risk_avoidability/revision/paper` | Recorded trajectory evaluation, field construction and scoring |
-| `risk_avoidability/revision/独立响应版/study` | Paired four-vehicle experiments, response inference, ablations, episode statistics and first-event diagnostics |
-| `risk_avoidability/revision/独立响应版/crash` | 100-Car naturalistic crash reconstruction and independent follower models |
-| `risk_avoidability/revision/独立响应版/carla` | Town01 and Town02 routes, autonomous background traffic, ego control, camera capture and road checks |
-| `risk_avoidability/revision/独立响应版/public` | BehaviorBench adapters, screening, original planner calls, proposal diagnostics and paired evaluation |
-| `field20`, `field25` | Earlier simulation and prediction dependencies |
-| `studio/backend` | DGGT Studio risk and traffic integration modules |
+| [Decision replay](pairf/replay_decisions.py) | Re-evaluate three policies on recorded observations with the trained model |
+| [Forecasting](pairf/predict) | Training, evaluation, encoder tests and [training history](pairf/examples/axis37_training.json) |
+| [Ego controller](pairf/closed/compact.py) | Candidate generation, action screening, response scoring and in-lane checks |
+| [Geometry and contact](risk_avoidability/experiments/solver) | Vehicle geometry and sampled path contact kernels |
+| [Additional studies](risk_avoidability/revision/决策解析版) | Four-vehicle simulations, accident reconstruction and public planner adapters |
+| [Earlier experiments](docs/legacy.md) | Original project layout and four-vehicle quick start |
 
-Previous experimental implementations are retained for source comparison. This snapshot does not contain the DGGT renderer, private drafts, raw recordings, generated reports, trained weights, experiment outputs or third-party packages. Scripts for archived evaluations refer to inputs in the corresponding experiment bundle. The Study CSV files can also be regenerated for each new batch with its own run script. Never compare unmatched episode indices across different scenario families.
+## Data and license
 
-## Data and simulators
-
-- [100-Car Data, Virginia Tech Transportation Institute](https://doi.org/10.15787/VTT1/CEU6RB). The crash workflow uses longitudinal observations, with scripted responses clearly distinguished from measured vehicle states.
-- [BehaviorBench](https://github.com/boschresearch/behavior-bench/tree/549e8befbf17d382b2ff73a4d7728e8da1d05174), [GPUDrive](https://huggingface.co/datasets/EMERGE-lab/GPUDrive) and [nuPlan MiniSet](https://huggingface.co/datasets/EMERGE-lab/GPUDrive-NuPlan-MiniSet). External code, weights and map subsets have separate terms.
-- [CARLA](https://carla.org/) and [LevelX](https://levelxdata.com/). Set local paths and obtain dataset permissions before running the corresponding workflows.
-
-See LICENSE and NOTICE for project notices. This is research software for offline evaluation and simulation.
-
-The standalone source copy uses generic system paths where an older script had a machine-specific default. Input hashes for simulations belong to the archived experiment bundle. The four-vehicle C++ and analysis files have identical contents in the source copy. No installation of the upstream driving simulator is needed for that test.
+The animations show scripted scenarios simulated in [CARLA](https://carla.org/). The recorded-trajectory experiments use separately licensed [LevelX](https://levelxdata.com/) data. Obtain the source recordings and maps from their providers. The repository includes small model checkpoints, derived scores and selected simulation logs. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for code and third-party terms.

@@ -1,0 +1,50 @@
+[
+  {
+    "scope": "test",
+    "batch": "confirm1",
+    "config": "guard/confirm1.json",
+    "methods": [
+      "joint",
+      "direct",
+      "nocap",
+      "strict",
+      "no_steer",
+      "no_primary",
+      "split",
+      "no_gap",
+      "lean"
+    ]
+  },
+  {
+    "scope": "test",
+    "batch": "confirm2",
+    "config": "guard/confirm2.json",
+    "methods": [
+      "joint",
+      "direct",
+      "nocap",
+      "strict",
+      "no_steer",
+      "no_primary",
+      "split",
+      "no_gap",
+      "lean"
+    ]
+  },
+  {
+    "scope": "test",
+    "batch": "confirm3",
+    "config": "guard/confirm3.json",
+    "methods": [
+      "joint",
+      "direct",
+      "nocap",
+      "strict",
+      "no_steer",
+      "no_primary",
+      "split",
+      "no_gap",
+      "lean"
+    ]
+  }
+]
