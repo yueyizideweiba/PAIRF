@@ -7,8 +7,8 @@ from experiments.solver.comparison import scores
 from collision_probability_estimation.torch_impl.coll_trajectories import traj_collvol_analytic
 from collision_probability_estimation.torch_impl import coll_state_overlap as so
 import collision_probability_estimation.torch_impl.coll_trajectories as ct
-dev=torch.device('cuda')
-def stabilize():
+dev=torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+def stabilize(save_diff=True):
     old=inspect.getsource(so.point_collvol_analytic)
     pos='    # Gaussian quadrature integration'
     assert old.count(pos)==1
@@ -17,7 +17,7 @@ def stabilize():
     x_low = x_low.clamp(-8., 8.)
     x_high = x_high.clamp(-8., 8.)
 '''+pos)
-    (here/'tum_interval.diff').write_text(''.join(difflib.unified_diff(old.splitlines(True),revised.splitlines(True))))
+    if save_diff: (here/'tum_interval.diff').write_text(''.join(difflib.unified_diff(old.splitlines(True),revised.splitlines(True))))
     ns=vars(so).copy()
     exec(revised,ns)
     ct.point_collvol_analytic=ns['point_collvol_analytic']
@@ -25,7 +25,7 @@ def corners(obs):
     v=np.array([[s.dimensions[2],s.dimensions[0],0] for s in obs])
     return v[:,None]*np.array([[-1,-1,0],[1,-1,0],[1,1,0],[-1,1,0]])/2
 @torch.inference_mode()
-def official(p,grid=((0.,0.),),audit=False):
+def official(p,grid=((0.,0.),),audit=False, *, curves=False):
     es,objects,preds,_,_=zip(*p)
     a=inputs(es,objects,preds)[0][:,0].reshape(-1,75,16)
     # Ego-local axes: the first coordinate points forward. This is a rigid
@@ -44,7 +44,8 @@ def official(p,grid=((0.,0.),),audit=False):
         assert np.isfinite(v).all()
         counts+=np.array([v.size,(v<-.0001).sum(),(v>1.0001).sum()])
         m=(v.clip(0,1)*a[None,...,11]).reshape(len(g),-1,9,75).sum(2)
-        res.extend((1-(1-m).prod(1)).max(1))
+        combined=1-(1-m).prod(1)
+        res.extend(combined if curves else combined.max(1))
     if audit:return [*res,*counts]
     return np.array(res)
 def calculate(ds,r,t,mode,seed=37):

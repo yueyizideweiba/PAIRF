@@ -6,7 +6,7 @@
 
 Action-conditioned collision risk and risk transfer in multi-vehicle traffic
 
-[简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [Results](#paired-results) · [CARLA guide](pairf/README.md) · [Model weights](pairf/predict/axis37.pt)
+[简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [Results](#results-by-cohort) · [CARLA guide](pairf/README.md) · [Model weights](pairf/predict/axis37.pt)
 
 </div>
 
@@ -46,26 +46,26 @@ The two protocols use different action sets. Replay compares 20 maneuvers at two
 
 **CARLA Town05 · Crossing traffic**  At 2.75 s, every lane change that clears X leaves a high score against another vehicle. Disabling the in-lane check sends E left into Y at 4.15 s. With the check enabled, E requests 1.5 m/s² of braking, lets X cross and advances 59.48 m. The same principle that favored a lane change in the first example favors **waiting in lane** here.
 
-## Paired results
+## Results by cohort
 
 Two groups of 96 starting conditions each cover sudden braking, merging, crossing and oncoming left turns. Each group has 24 starts per scenario type. Group B uses new seeds on the same map. Candidate generation, response hypotheses and safety checks are held fixed. [Only the ranking target changes](pairf/isolate.diff).
 
 | Group | Ranking target | Ego contact ↓ | Other vehicles in contact ↓ | Any contact ↓ | Passed ↑ | Short of 45 m | Hard braking ↓ |
 |:--|:--|--:|--:|--:|--:|--:|--:|
 | A | Primary threat | 18 | 12 | 30 | 49 | 17 | 27 |
-| A | **PAIRF** | **0** | 12 | **12** | **67** | 17 | 29 |
+| A | **PAIRF** | **0** | 9 | **9** | **74** | 13 | 26 |
 | B | Primary threat | 17 | 15 | 32 | 55 | 9 | 21 |
 | B | **PAIRF** | **0** | 15 | **15** | **70** | 11 | 28 |
 
-Across the 192 paired starts, multi-vehicle ranking avoided all 35 baseline ego contacts. Contacts between other vehicles were unchanged episode by episode. Hard braking increased from 48 to 57 episodes. The comparison measures the effect of **which vehicles enter the ranking**. It does not isolate an extra risk penalty or estimate real-world crash rates.
+[Manuscript results](pairf/publication/results.py) use the [author-supplied PAIRF aggregate for A](pairf/publication/pairf_A.csv). The archived A runs yielded 12 episodes with contact and 67 passes. No replacement episode logs are available for A, so matched claims apply only to B. In the 96 matched B starts, all 17 baseline ego contacts became contact-free passes. Contacts between other vehicles were unchanged per episode.
 
 Each row counts episodes. Contact anywhere, contact-free passage of at least 45 m along the route within 6.75 s, and contact-free shortfall sum to 96. The braking demo comes from a separate 48-case grid. The crossing demo illustrates an in-lane check ablation in group A.
 
-[Paired outcomes](pairf/analysis/paired192.csv) · [First decision differences](pairf/analysis/isolation_pairs.csv) · [Ablations](pairf/analysis/trials.csv) · [Evaluation code](pairf/evaluate_runs.py)
+[Archived pairs](pairf/analysis/paired192.csv) · [First decision differences](pairf/analysis/isolation_pairs.csv) · [Ablations](pairf/analysis/trials.csv) · [Evaluation code](pairf/evaluate_runs.py)
 
 ## Quick start
 
-Run the archived example and recompute paired counts with Python 3.10+ and the standard library.
+Run the archived example and compare archived and manuscript counts with Python 3.10+ and the standard library.
 
 ```bash
 git clone https://github.com/yueyizideweiba/PAIRF.git

@@ -10,7 +10,7 @@ Run the commands below from the repository root. Linux is recommended. Check out
 python pairf/demo.py
 ```
 
-Python 3.10+ is sufficient. The script reads the three [weak47 logs](examples/weak47), checks that the first 31 frames agree, and reports the selected action and first collision from each run. It then pairs [episode summaries](analysis/isolation.csv) by scope, batch, family and scene. This path reads decisions already made.
+Python 3.10+ is sufficient. The script reads the three [weak47 logs](examples/weak47), checks that the first 31 frames agree, and reports the selected action and first collision from each run. It then pairs [episode summaries](analysis/isolation.csv) by scope, batch, family and scene. This path reads decisions already made. The final block reads the corrected A aggregate separately. The original paired analysis remains a record of the archived runs. See [manuscript checks and spatial comparison](publication/README.md).
 
 ## 2. Check prediction, dynamics and metrics
 

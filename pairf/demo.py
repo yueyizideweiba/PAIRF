@@ -1,4 +1,4 @@
-"""Read the archived simulation and verify the README results with Python alone."""
+"""Read the archived simulation and compare it with the manuscript counts with Python alone."""
 from collections import Counter
 from pathlib import Path
 import csv
@@ -39,7 +39,7 @@ def show_pairs():
             if r['method'] in pair:
                 raise ValueError(f'Duplicate entry for {key}')
             pair[r['method']] = r
-    print('\nMatched starts | ego, other vehicles, any contact, passed, short, hard braking')
+    print('\nArchived runs | ego, other vehicles, any contact, passed, short, hard braking')
     cols = ('ego', 'neighbor', 'contact', 'done', 'short', 'strong_brake')
     for scope, label in [('all', 'A'), ('fresh', 'B')]:
         sample = [v for k, v in groups.items() if k[0] == scope]
@@ -61,3 +61,5 @@ def show_pairs():
 if __name__ == '__main__':
     show_decision()
     show_pairs()
+    from publication.results import report
+    report()
